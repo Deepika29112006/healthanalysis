@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Health Report Analysis System</title>
+  
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/static/css/styles.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid => fa-heart-pulse"></i></div>
+        <div>
+          <div class="brand-title">MediAI Analyzer</div>
+          <div class="brand-subtitle">Health Report System</div>
+        </div>
+      </div>
+      
+      <ul class="nav-list">
+        <li class="nav-item active" data-tab="dashboard-tab">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </li>
+        <li class="nav-item" data-tab="upload-tab">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Upload Report</span>
+        </li>
+        <li class="nav-item" data-tab="analysis-tab" id="nav-analysis-item">
+          <i class="fa-solid fa-microscope"></i>
+          <span>Report Analysis</span>
+        </li>
+        <li class="nav-item" data-tab="chat-tab">
+          <i class="fa-solid fa-user-doctor"></i>
+          <span>AI Health Chat</span>
+        </li>
+        <li class="nav-item" data-tab="history-tab">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Report History</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <strong><i class="fa-solid fa-shield-halved"></i> Data Privacy</strong>
+        User health records are encrypted and stored locally in SQLite.
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      
+      <!-- Top Navigation Header -->
+      <header class="top-bar">
+        <div class="page-title-group">
+          <h1 id="page-heading">Healthcare Overview</h1>
+          <p id="page-subheading">Intelligent Medical Parameter Parsing & Risk Classification</p>
+        </div>
+
+        <div class="disclaimer-banner">
+          <i class="fa-solid fa-circle-exclamation" style="font-size:1.1rem; color:#d97706;"></i>
+          <span><strong>Notice:</strong> This AI system provides informational insights & does not substitute clinical diagnosis.</span>
+        </div>
+      </header>
+
+      <div class="view-container">
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="dashboard-tab" class="tab-content active">
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-icon blue"><i class="fa-solid fa-file-medical"></i></div>
+              <div class="metric-info">
+                <h3 id="dash-total-reports">0</h3>
+                <p>Total Reports Analyzed</p>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon green"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="metric-info">
+                <h3 id="dash-normal-reports">0</h3>
+                <p>Normal Health Profiles</p>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon yellow"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <div class="metric-info">
+                <h3 id="dash-attention-reports">0</h3>
+                <p>Attention Required</p>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-icon red"><i class="fa-solid fa-circle-exclamation"></i></div>
+              <div class="metric-info">
+                <h3 id="dash-high-reports">0</h3>
+                <p>High Risk Alerts</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action & Sample Reports Banner -->
+          <div class="summary-card" style="margin-bottom: 2rem; background: linear-gradient(135deg, #0f172a, #1e293b); color: white;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h2 style="font-size: 1.3rem; margin-bottom: 0.5rem; color: #ffffff;">Quick Test Drive: Sample Health Reports</h2>
+                <p style="color: #94a3b8; font-size: 0.9rem;">Test the AI OCR, Parameter Extractor, and Risk Classifier in 1-click without uploading your own file:</p>
+              </div>
+              <button class="btn-primary" onclick="switchToTab('upload-tab')" style="background:#2dd4bf; color:#0f172a;">
+                <i class="fa-solid fa-upload"></i> Upload Custom File
+              </button>
+            </div>
+
+            <div class="samples-container" style="margin-top: 1.25rem;">
+              <div class="sample-chip" onclick="loadQuickSample('cbc')">
+                <h4 style="color:#38bdf8;"><i class="fa-solid fa-vial"></i> CBC Blood Test</h4>
+                <p>Hemoglobin, WBC, RBC & Platelet Count</p>
+              </div>
+              <div class="sample-chip" onclick="loadQuickSample('lipid')">
+                <h4 style="color:#34d399;"><i class="fa-solid fa-heart"></i> Lipid Profile</h4>
+                <p>Cholesterol, HDL, LDL & Triglycerides</p>
+              </div>
+              <div class="sample-chip" onclick="loadQuickSample('diabetic')">
+                <h4 style="color:#fbbf24;"><i class="fa-solid fa-cubes-stacked"></i> Diabetic Panel</h4>
+                <p>Fasting Glucose, HbA1c & Blood Pressure</p>
+              </div>
+              <div class="sample-chip" onclick="loadQuickSample('kidney')">
+                <h4 style="color:#f87171;"><i class="fa-solid fa-kidney"></i> Renal Function</h4>
+                <p>Creatinine, BUN & Liver Enzymes</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Charts -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <div class="summary-card">
+              <h3 style="font-size:1.1rem; margin-bottom: 1rem;"><i class="fa-solid fa-chart-column"></i> Parameter Risk Distribution</h3>
+              <div style="height: 240px; position: relative;">
+                <canvas id="riskDistributionChart"></canvas>
+              </div>
+            </div>
+            
+            <div class="summary-card">
+              <h3 style="font-size:1.1rem; margin-bottom: 1rem;"><i class="fa-solid fa-laptop-medical"></i> Recent Health Analyses</h3>
+              <div id="dash-recent-list" style="font-size:0.9rem; color: var(--text-muted);">
+                <p style="padding: 1rem 0;">No medical reports uploaded yet. Select a sample above or upload a report to start.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: UPLOAD REPORT -->
+        <section id="upload-tab" class="tab-content">
+          <div class="upload-card">
+            <h2 style="font-size: 1.4rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-file-arrow-up" style="color:var(--primary);"></i> Upload Medical Health Report</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Supports PDF documents & high-resolution Images (PNG, JPG, JPEG)</p>
+
+            <form id="upload-form" enctype="multipart/form-data">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; margin-top: 1.5rem;">
+                <div>
+                  <label style="font-weight: 600; font-size: 0.85rem; color: var(--text-main);">Patient Name</label>
+                  <input type="text" id="patient-name-input" class="chat-input" placeholder="e.g. John Doe" value="Anonymous Patient" style="width:100%; margin-top:0.35rem;">
+                </div>
+                <div>
+                  <label style="font-weight: 600; font-size: 0.85rem; color: var(--text-main);">Report Category</label>
+                  <select id="report-type-input" class="chat-input" style="width:100%; margin-top:0.35rem;">
+                    <option value="General Blood Test (CBC)">General Blood Test (CBC)</option>
+                    <option value="Lipid Profile / Cardiac">Lipid Profile / Cardiac</option>
+                    <option value="Diabetic / Metabolic Panel">Diabetic / Metabolic Panel</option>
+                    <option value="Renal / Kidney Function (KFT)">Renal / Kidney Function (KFT)</option>
+                    <option value="Comprehensive Health Panel">Comprehensive Health Panel</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="dropzone" id="file-dropzone" onclick="document.getElementById('file-input').click()">
+                <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.35rem;">Drag and drop your report here</h3>
+                <p style="color: var(--text-muted); font-size: 0.85rem;">or click to browse files from your computer</p>
+                <div id="file-chosen-name" style="margin-top: 0.75rem; font-weight: 700; color: var(--primary);"></div>
+                <input type="file" id="file-input" name="file" accept=".pdf,.png,.jpg,.jpeg,.bmp,.tiff" style="display: none;">
+              </div>
+
+              <div style="display: flex; justify-content: center; gap: 1rem;">
+                <button type="submit" class="btn-primary" id="btn-submit-upload">
+                  <i class="fa-solid fa-brain"></i> Analyze Report with AI
+                </button>
+              </div>
+            </form>
+
+            <div id="upload-spinner" class="spinner" style="display: none;"></div>
+            <p id="upload-status-msg" style="margin-top: 1rem; font-weight: 600; font-size: 0.9rem; color: var(--primary);"></p>
+          </div>
+        </section>
+
+        <!-- TAB 3: REPORT ANALYSIS -->
+        <section id="analysis-tab" class="tab-content">
+          <div id="no-analysis-placeholder" style="text-align: center; padding: 4rem 2rem; background: white; border-radius: 12px; border: 1px solid var(--border);">
+            <i class="fa-solid fa-stethoscope" style="font-size: 3.5rem; color: #cbd5e1; margin-bottom: 1rem;"></i>
+            <h2>No Active Report Analysis</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Upload a report or select a sample from the Dashboard to view clinical extraction & AI risk insights.</p>
+            <button class="btn-primary" onclick="switchToTab('upload-tab')">Upload Medical Report</button>
+          </div>
+
+          <div id="analysis-results-wrapper" style="display: none;">
+            
+            <!-- Top Summary Card -->
+            <div class="analysis-header">
+              <div class="summary-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                  <div>
+                    <span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:700;" id="an-report-type">General Report</span>
+                    <h2 style="font-size: 1.5rem; margin: 0.35rem 0;" id="an-patient-name">Patient Name</h2>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;" id="an-filename">filename.pdf</p>
+                  </div>
+                  <div style="text-align: right;">
+                    <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600;">Overall Risk Assessment</div>
+                    <span class="risk-badge normal" id="an-overall-risk">NORMAL</span>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 2rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                  <div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">HEALTH SCORE</div>
+                    <div style="font-size: 1.8rem; font-weight: 800; color: var(--primary);" id="an-health-score">92 <span style="font-size:1rem; font-weight:500;">/ 100</span></div>
+                  </div>
+                  <div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">PARAMETERS DETECTED</div>
+                    <div style="font-size: 1.8rem; font-weight: 800; color: var(--text-main);" id="an-param-count">6</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">ATTENTION REQUIRED</div>
+                    <div style="font-size: 1.8rem; font-weight: 800; color: #d97706;" id="an-attention-count">1</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">HIGH RISK ALERTS</div>
+                    <div style="font-size: 1.8rem; font-weight: 800; color: #dc2626;" id="an-high-count">0</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Gauge Card -->
+              <div class="summary-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom: 0.5rem;">HEALTH SCORE GAUGE</h4>
+                <div style="width: 130px; height: 130px; position: relative;">
+                  <canvas id="gaugeChart"></canvas>
+                </div>
+                <button class="btn-secondary" onclick="openChatForCurrentReport()" style="margin-top: 1rem; width: 100%;">
+                  <i class="fa-solid fa-comments" style="color:var(--primary);"></i> Ask AI Chatbot
+                </button>
+              </div>
+            </div>
+
+            <!-- Parameters Table -->
+            <div class="table-card">
+              <div class="table-header">
+                <h2><i class="fa-solid fa-list-check" style="color:var(--primary);"></i> Extracted Medical Parameters</h2>
+                <span style="font-size:0.8rem; color:var(--text-muted);">AI NLP Extracted Values</span>
+              </div>
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Parameter Name</th>
+                    <th>Extracted Value</th>
+                    <th>Reference Range</th>
+                    <th>Category</th>
+                    <th>Risk Classification</th>
+                  </tr>
+                </thead>
+                <tbody id="params-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- AI Plain Language Explanations -->
+            <h2 style="font-size: 1.3rem; margin-bottom: 1rem;"><i class="fa-solid fa-brain" style="color:var(--primary);"></i> AI Health Insights & Plain Language Explanations</h2>
+            <div class="insights-grid" id="insights-container">
+              <!-- Dynamically populated cards -->
+            </div>
+
+            <!-- General Preventive Tips -->
+            <div class="summary-card" style="background: #f0fdf4; border-color: #bbf7d0; margin-bottom: 2rem;">
+              <h3 style="font-size: 1.1rem; color: #166534; margin-bottom: 0.75rem;"><i class="fa-solid fa-heart-pulse"></i> Recommended Preventive Actions</h3>
+              <ul id="preventive-tips-list" style="padding-left: 1.25rem; color: #15803d; font-size: 0.9rem; line-height: 1.6;">
+                <!-- Dynamically populated -->
+              </ul>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 4: AI CHAT ASSISTANT -->
+        <section id="chat-tab" class="tab-content">
+          <div class="chat-container">
+            <div class="chat-header">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="width: 36px; height: 36px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                  <i class="fa-solid fa-robot" style="color:white;"></i>
+                </div>
+                <div>
+                  <div style="font-weight: 700; font-size: 1rem;">MediAI Healthcare Assistant</div>
+                  <div style="font-size: 0.75rem; color: #94a3b8;" id="chat-report-context">Context: General Medical Assistant</div>
+                </div>
+              </div>
+              <button class="btn-secondary" onclick="clearChatMessages()" style="font-size: 0.75rem; padding: 0.35rem 0.75rem;">Clear Chat</button>
+            </div>
+
+            <div class="chat-messages" id="chat-messages-body">
+              <div class="chat-bubble assistant">
+                Hello! I am your AI Health Assistant. Ask me anything about your medical report, parameter explanations, or diet & wellness recommendations!
+              </div>
+            </div>
+
+            <form class="chat-input-area" id="chat-form">
+              <input type="text" id="chat-input-field" class="chat-input" placeholder="Type your health question (e.g. 'Is my glucose high?', 'What to eat for cholesterol?')..." required>
+              <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-paper-plane"></i> Send
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 5: REPORT HISTORY -->
+        <section id="history-tab" class="tab-content">
+          <div class="table-card">
+            <div class="table-header">
+              <h2><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);"></i> Saved Report History</h2>
+              <button class="btn-secondary" onclick="loadReportHistory()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Patient</th>
+                  <th>Report Type</th>
+                  <th>Date Uploaded</th>
+                  <th>Health Score</th>
+                  <th>Overall Risk</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Custom JS Modules -->
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/chatbot.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
